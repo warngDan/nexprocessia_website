@@ -58,6 +58,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!form.reportValidity()) return;
 
     const data = new FormData(form);
+    const turnstileToken = String(data.get('cf-turnstile-response') || '').trim();
+    if (!turnstileToken) {
+      feedback.textContent = 'Veuillez valider la vérification anti-robot avant d’envoyer votre demande.';
+      return;
+    }
     try {
       normalizePhoneNumber(String(data.get('telephone') || ''), String(data.get('indicatif') || '+33'));
       if (phoneError) phoneError.textContent = '';
@@ -81,7 +86,8 @@ document.addEventListener('DOMContentLoaded', () => {
       consentement_rgpd: data.get('consentement_rgpd') === 'oui',
       date_soumission: new Date().toISOString(),
       source: 'Site NexProcessIA',
-      website: String(data.get('website') || '')
+      website: String(data.get('website') || ''),
+      turnstile_token: turnstileToken
     };
 
     const button = form.querySelector('button[type="submit"]');
@@ -109,6 +115,10 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (error) {
       feedback.textContent = 'Votre demande n’a pas pu être envoyée. Vous pouvez nous contacter à dansinfoservice@gmail.com.';
     } finally {
+      // Les jetons Turnstile sont à usage unique : réinitialiser le widget après chaque tentative.
+      if (window.turnstile && typeof window.turnstile.reset === 'function') {
+        window.turnstile.reset();
+      }
       if (button) {
         button.disabled = false;
         button.innerHTML = originalButtonText;
