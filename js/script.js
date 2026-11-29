@@ -73,6 +73,10 @@ document.addEventListener('DOMContentLoaded', () => {
         phoneInput.reportValidity();
       }
       if (phoneError) phoneError.textContent = phoneValidationError.message;
+      // Le jeton ne doit pas rester actif après une tentative de soumission invalide.
+      if (window.turnstile && typeof window.turnstile.reset === 'function') {
+        window.turnstile.reset();
+      }
       return;
     }
     const payload = {
