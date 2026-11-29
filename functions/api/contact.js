@@ -53,6 +53,55 @@ async function readBodyWithLimit(request) {
 const cleanText = (value, maxLength) =>
   value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim().slice(0, maxLength);
 
+
+async function verifyTurnstile(request, token, env) {
+  if (!env.TURNSTILE_SECRET || !env.TURNSTILE_ALLOWED_HOSTNAMES) {
+    return { configured: false, valid: false };
+  }
+
+  const allowedHostnames = new Set(
+    String(env.TURNSTILE_ALLOWED_HOSTNAMES)
+      .split(",")
+      .map(hostname => hostname.trim().toLowerCase())
+      .filter(Boolean)
+  );
+  const requestHostname = new URL(request.url).hostname.toLowerCase();
+
+  if (!allowedHostnames.has(requestHostname)) {
+    return { configured: true, valid: false };
+  }
+
+  const body = new URLSearchParams();
+  body.set("secret", env.TURNSTILE_SECRET);
+  body.set("response", token);
+
+  try {
+    const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: body.toString(),
+      signal: AbortSignal.timeout(10000)
+    });
+
+    if (!response.ok) return { configured: true, valid: false };
+
+    const result = await response.json();
+    const verifiedHostname = typeof result.hostname === "string"
+      ? result.hostname.toLowerCase()
+      : "";
+
+    return {
+      configured: true,
+      valid: result.success === true &&
+        result.action === "contact" &&
+        verifiedHostname === requestHostname &&
+        allowedHostnames.has(verifiedHostname)
+    };
+  } catch {
+    return { configured: true, valid: false };
+  }
+}
+
 export async function onRequestPost({ request, env }) {
   // Refuse les appels navigateur provenant d'une autre origine.
   // Les appels serveur-à-serveur sans en-tête Origin restent possibles.
@@ -96,6 +145,21 @@ export async function onRequestPost({ request, env }) {
   // Champ piège anti-robots : un formulaire humain le laisse vide.
   if (typeof data.website === "string" && data.website.trim() !== "") {
     return json({ success: true });
+  }
+
+  const turnstileToken = typeof data.turnstile_token === "string"
+    ? data.turnstile_token.trim()
+    : "";
+  if (!turnstileToken || turnstileToken.length > 2048) {
+    return json({ success: false, error: "Veuillez valider la vérification anti-robot." }, 403);
+  }
+
+  const turnstile = await verifyTurnstile(request, turnstileToken, env);
+  if (!turnstile.configured) {
+    return json({ success: false, error: "Service temporairement indisponible." }, 503);
+  }
+  if (!turnstile.valid) {
+    return json({ success: false, error: "La vérification anti-robot a échoué. Veuillez réessayer." }, 403);
   }
 
   if (!env.MAKE_WEBHOOK_URL) {
