@@ -96,3 +96,8 @@
 .field-help{display:block;margin-top:6px;color:#718096;font-size:11px;font-weight:400}
 .field-error{margin:4px 0 0;color:#b42318;font-size:11px}
 @media(max-width:520px){.phone-input-row{grid-template-columns:1fr}}
+
+
+/* Centrage du widget Cloudflare Turnstile dans le formulaire */
+.contact-form .cf-turnstile{display:flex;justify-content:center;align-items:center;width:100%;margin:0 auto 20px;text-align:center}
+.contact-form .cf-turnstile iframe{max-width:100%}
