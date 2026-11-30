@@ -117,7 +117,7 @@ document.addEventListener('DOMContentLoaded', () => {
       feedback.classList.add('success');
       feedback.textContent = 'Merci, votre demande a bien été transmise. Nous reviendrons vers vous prochainement.';
     } catch (error) {
-      feedback.textContent = 'Votre demande n’a pas pu être envoyée. Vous pouvez nous contacter à dansinfoservice@gmail.com.';
+      feedback.textContent = 'Votre demande n’a pas pu être envoyée. Vous pouvez nous contacter à contact@nexprocessia.fr.';
     } finally {
       // Les jetons Turnstile sont à usage unique : réinitialiser le widget après chaque tentative.
       if (window.turnstile && typeof window.turnstile.reset === 'function') {
