@@ -53,6 +53,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const feedback = document.getElementById('form-feedback');
   if (!form || !feedback) return;
 
+  // Préremplir le message lorsque le visiteur arrive depuis la fiche d'un agent.
+  const selectedAgent = new URLSearchParams(window.location.search).get('agent');
+  const knownAgents = ['Delya', 'Darius', 'Zyra', 'Kael', 'Sora', 'Tarek'];
+  const messageField = form.querySelector('[name="message"]');
+  if (messageField && knownAgents.includes(selectedAgent)) {
+    messageField.value = 'Je souhaite étudier la mise en place de l’agent ' + selectedAgent + ' pour mon activité.';
+  }
+
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (!form.reportValidity()) return;
@@ -117,7 +125,7 @@ document.addEventListener('DOMContentLoaded', () => {
       feedback.classList.add('success');
       feedback.textContent = 'Merci, votre demande a bien été transmise. Nous reviendrons vers vous prochainement.';
     } catch (error) {
-      feedback.textContent = 'Votre demande n’a pas pu être envoyée. Vous pouvez nous contacter à dansinfoservice@gmail.com.';
+      feedback.textContent = 'Votre demande n’a pas pu être envoyée. Vous pouvez nous contacter à contact@nexprocessia.fr.';
     } finally {
       // Les jetons Turnstile sont à usage unique : réinitialiser le widget après chaque tentative.
       if (window.turnstile && typeof window.turnstile.reset === 'function') {
