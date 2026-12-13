@@ -141,3 +141,30 @@
 @media(max-width:700px){
   .agents-home .agent-card>img{height:225px;padding:8px 5px 0}
 }
+
+
+/* Formulaire de contact : fond doux bleu du thème et champs mieux contrastés */
+.contact-form{
+  background:linear-gradient(145deg,#e2edfc 0%,#e8f2ff 100%);
+  border:1px solid #d5e5f7;
+  box-shadow:0 16px 42px rgba(32,82,145,.10);
+}
+.contact-form input:not([type=checkbox]),
+.contact-form select,
+.contact-form textarea{
+  background:#fff;
+  border:1px solid #bfd0e4;
+  color:#142d49;
+}
+.contact-form input:not([type=checkbox])::placeholder,
+.contact-form textarea::placeholder{
+  color:#71839a;
+  opacity:1;
+}
+.contact-form input:focus,
+.contact-form select:focus,
+.contact-form textarea:focus{
+  border-color:#4b8cff;
+  box-shadow:0 0 0 3px rgba(75,140,255,.16);
+}
+.contact-form .consent{color:#405872}
