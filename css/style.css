@@ -145,7 +145,7 @@
 
 /* Formulaire de contact : fond doux bleu du thème et champs mieux contrastés */
 .contact-form{
-  background:linear-gradient(145deg,#edf5ff 0%,#f2faff 100%);
+  background:linear-gradient(145deg,#e2edfc 0%,#e8f2ff 100%);
   border:1px solid #d5e5f7;
   box-shadow:0 16px 42px rgba(32,82,145,.10);
 }
