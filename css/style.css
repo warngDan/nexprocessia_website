@@ -119,3 +119,25 @@
 /* Centrage du widget Cloudflare Turnstile dans le formulaire */
 .contact-form .cf-turnstile{display:flex;justify-content:center;align-items:center;width:100%;margin:0 auto 20px;text-align:center}
 .contact-form .cf-turnstile iframe{max-width:100%}
+
+
+/* Visuels plein pied sur l'accueil : cadrage vertical sans découpe circulaire */
+.agents-home .agent-card>img{
+  width:100%;
+  max-width:none;
+  height:290px;
+  aspect-ratio:auto;
+  object-fit:contain;
+  object-position:center bottom;
+  clip-path:none;
+  transform:none;
+  margin:0 auto;
+  padding:12px 10px 0;
+  box-shadow:none;
+  background:linear-gradient(180deg,#10233d 0%,#0a192d 100%);
+  border-bottom:1px solid #ffffff18;
+}
+.agents-home .agent-card:hover>img{transform:none}
+@media(max-width:700px){
+  .agents-home .agent-card>img{height:225px;padding:8px 5px 0}
+}
