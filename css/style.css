@@ -141,3 +141,24 @@
 @media(max-width:700px){
   .agents-home .agent-card>img{height:225px;padding:8px 5px 0}
 }
+
+
+/* Formulaire de contact : fond doux pour mieux distinguer la zone de saisie */
+.contact-form{
+  background:linear-gradient(145deg,#edf5ff 0%,#e8f6fa 100%);
+  border:1px solid #cbdff0;
+  box-shadow:0 16px 42px rgba(34,91,145,.10);
+}
+.contact-form input:not([type=checkbox]),
+.contact-form select,
+.contact-form textarea{
+  background:#fff;
+  border-color:#c8d8e8;
+}
+.contact-form input:not([type=checkbox]):focus,
+.contact-form select:focus,
+.contact-form textarea:focus{
+  background:#fff;
+  border-color:#4b8cff;
+  box-shadow:0 0 0 3px rgba(75,140,255,.16);
+}
