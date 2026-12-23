@@ -162,7 +162,7 @@ export async function onRequestPost({ request, env }) {
     return json({ success: false, error: "La vérification anti-robot a échoué. Veuillez réessayer." }, 403);
   }
 
-  if (!env.MAKE_WEBHOOK_URL) {
+  if (!env.MAKE_WEBHOOK_URL || !env.MAKE_WEBHOOK_API_KEY) {
     return json({ success: false, error: "Service temporairement indisponible." }, 503);
   }
 
@@ -212,7 +212,10 @@ export async function onRequestPost({ request, env }) {
   try {
     const upstream = await fetch(env.MAKE_WEBHOOK_URL, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "x-make-apikey": env.MAKE_WEBHOOK_API_KEY
+      },
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(10000)
     });
